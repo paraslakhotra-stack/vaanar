@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vaanar</title>
+<style>
+html,body{margin:0;height:100%;background:#1a0b2e;overflow:hidden;font-family:system-ui,sans-serif;color:#fff4dc}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:14px;background:linear-gradient(#2a1150,#b8325e 60%,#f59a3e)}
+#load h1{margin:0;font-size:clamp(48px,11vw,130px);font-weight:900;font-style:italic;letter-spacing:.02em;line-height:1;text-shadow:5px 5px 0 #1a0b2e}
+#load p{margin:0;font-size:clamp(15px,2vw,22px);font-weight:600}
+#bar{height:10px;border-radius:5px;background:#1a0b2e88;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffc21a}
+#start{justify-self:center;padding:.45em 1.6em;font:900 italic clamp(24px,4vw,44px) system-ui,sans-serif;color:#fff4dc;background:#d2571e;border:4px solid #1a0b2e;border-radius:14px;cursor:pointer}#how{max-width:880px;padding:0 16px}#how p{font-size:clamp(13px,1.5vw,17px);line-height:1.75}#how a{color:#fff4dc}kbd{font:inherit;font-weight:800;padding:.05em .45em;border-radius:6px;background:#1a0b2ecc}
+#start:hover,#start:focus-visible{background:#ff7a2a}#start[hidden],#bar.wait{display:none}
+#full{position:fixed;top:14px;right:14px;width:46px;height:46px;border:3px solid #fff4dc;border-radius:12px;background:#21104af2;color:#fff4dc;cursor:pointer;display:none;place-content:center}#full svg{width:22px;height:22px;display:block}#full:hover,#full:focus-visible{background:#d2571e}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="-1"></canvas>
+<div id="load"><h1>VAANAR</h1><p>Chapter One: Lanka Pvt. Ltd.</p><div id="bar" class="wait" role="progressbar" aria-label="Loading"><i></i></div><button id="start">START</button><p id="note">About 75 MB the first time. Best on a laptop or PC, in Chrome or Edge.</p><div id="how"><p><b>PLAY:</b> it is 6 PM. Get Pawan out of the office, floor by floor, without being caught.</p><p><b>OPEN WORLD:</b> hold <kbd>F</kbd> to wake the gada, then swing across South Mumbai.</p><p><kbd>W A S D</kbd> move &nbsp; <kbd>Shift</kbd> run &nbsp; <kbd>Space</kbd> jump, hold to leap &nbsp; <kbd>Left click</kbd> tail &nbsp; <kbd>Right click</kbd> gada &nbsp; <kbd>Q</kbd> siddhis</p><p><a href="credits.html" target="_blank" rel="noopener">Credits and licences</a></p></div></div>
+<button id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+<script src="Build/Web.loader.js"></script>
+<script>
+const canvas = document.getElementById('game'), load = document.getElementById('load'), bar = document.querySelector('#bar i'), note = document.getElementById('note')
+const full = document.getElementById('full')
+full.onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); full.blur(); canvas.focus() }
+document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; full.title = on ? 'Leave full screen' : 'Full screen'; full.setAttribute('aria-label', full.title) })
+canvas.addEventListener('contextmenu', e => e.preventDefault())
+// a browser plays sound only after a click, so the click comes first and the opening film can start by itself
+const start = document.getElementById('start'); start.focus()
+start.onclick = () => { start.hidden = true; document.getElementById('how').hidden = true; document.getElementById('bar').classList.remove('wait'); note.textContent = 'Loading'; begin() }
+const begin = () => createUnityInstance(canvas, {
+  dataUrl: 'Build/Web.data.unityweb', frameworkUrl: 'Build/Web.framework.js.unityweb',
+  codeUrl: 'Build/Web.wasm.unityweb',
+  streamingAssetsUrl: 'StreamingAssets', companyName: "Chhutti Time", productName: "Vaanar", productVersion: "0.18",
+  devicePixelRatio: Math.min(1.5, window.devicePixelRatio || 1)
+}, p => { bar.style.width = 100 * p + '%' }).then(game => { load.remove(); full.style.display = 'grid'; window.game = game; canvas.focus() }).catch(e => { note.textContent = 'The game could not start in this browser. Please try the latest Chrome or Edge.'; console.error(e) })
+</script>
+</body>
+</html>
